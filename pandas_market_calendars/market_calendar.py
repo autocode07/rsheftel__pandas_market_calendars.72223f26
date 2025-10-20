@@ -157,13 +157,20 @@ class MarketCalendar(six.with_metaclass(ABCMeta)):
     def valid_days(self, start_date, end_date, tz='UTC'):
         """
         Get a DatetimeIndex of valid open business days.
-        
+
         :param start_date: start date
         :param end_date: end date
         :param tz: time zone in either string or pytz.timezone
         :return: DatetimeIndex of valid business days
         """
-        return pd.date_range(start_date, end_date, freq=self.holidays(), normalize=True, tz=tz)
+        start_date, end_date = clean_dates(start_date, end_date)
+    
+        # Generate business days excluding holidays
+        return pd.bdate_range(
+            start=start_date,
+            end=end_date,
+            freq=self.holidays()
+        )
 
     def schedule(self, start_date, end_date):
         """
