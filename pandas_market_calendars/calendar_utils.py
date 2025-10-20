@@ -44,8 +44,28 @@ def get_calendar(name, open_time=None, close_time=None):
     :param close_time: Market close time override as datetime.time object. If None then default is used.
     :return: MarketCalendar of the desired calendar.
     """
-    canonical_name = _aliases.get(name, name)
-    return _calendars[canonical_name](open_time, close_time)
+    # Check if name is an alias first
+    if name in _aliases:
+        calendar_name = _aliases[name]
+    else:
+        calendar_name = name
+    
+    # Check if the calendar exists
+    if calendar_name not in _calendars:
+        raise ValueError(f"Calendar '{name}' not found")
+    
+    # Get the calendar class
+    calendar_class = _calendars[calendar_name]
+    
+    # Create keyword arguments for the calendar constructor
+    kwargs = {}
+    if open_time is not None:
+        kwargs['open_time'] = open_time
+    if close_time is not None:
+        kwargs['close_time'] = close_time
+    
+    # Return an instance of the calendar
+    return calendar_class(**kwargs)
 
 
 def merge_schedules(schedules, how='outer'):
